@@ -2,6 +2,8 @@
 
 A pocket-sized reality check for the **M5Stack StickS3**. Press the blue button and ask yourself: **STAI SOGNANDO?** (Are you dreaming?)
 
+I built Luce+ as a daytime reminder to question whether I’m dreaming, a practice used in lucid dreaming. When the prompt appears, pause for a moment and ask yourself how you got where you are.
+
 The device needs no phone, account, or internet connection. It's silent by design, including at startup.
 
 ## Controls
@@ -13,6 +15,10 @@ The device needs no phone, account, or internet connection. It's silent by desig
 | Side button, hold about 0.7 seconds | Cycle through four brightness levels: sunlight, normal, evening, and night. The last setting is saved. |
 
 The prompt shuts off after one minute of inactivity. The battery indicator stays at the top right while the screen is on.
+
+## Tested hardware
+
+Tested on a physical **M5Stack StickS3 (ESP32-S3)**. The `esp32-s3-devkitc-1` entry in `platformio.ini` is a build profile, not a claim that the firmware was tested on a generic DevKitC board.
 
 ## Build and upload
 
