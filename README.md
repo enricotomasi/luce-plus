@@ -47,6 +47,7 @@ pio run -t upload
 The default prompt is in Italian. Edit the two strings in `promptLines` near the top of [src/main.cpp](src/main.cpp), save as UTF-8, then rebuild and upload. No language menu or extra configuration is needed.
 
 ```cpp
+// English
 constexpr const char* promptLines[] = {"ARE YOU", "DREAMING?"};
 // Spanish: {"¿ESTÁS", "SOÑANDO?"}
 // French:  {"EST-CE QUE", "TU RÊVES ?"}
