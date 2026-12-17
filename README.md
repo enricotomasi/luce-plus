@@ -1,2 +1,41 @@
-# luce-plus
-A silent, pocket-sized reality check for the M5Stack StickS3.
+# Luce+
+
+A pocket-sized reality check for the **M5Stack StickS3**. Press the blue button and ask yourself: **STAI SOGNANDO?** (Are you dreaming?)
+
+The device needs no phone, account, or internet connection. It's silent by design, including at startup.
+
+## Controls
+
+| Control | Action |
+| --- | --- |
+| Blue button | Show or hide the prompt. Each new view starts in white. |
+| Side button, short press | Switch between white and green. |
+| Side button, hold about 0.7 seconds | Cycle through four brightness levels: sunlight, normal, evening, and night. The last setting is saved. |
+
+The prompt shuts off after one minute of inactivity. The battery indicator stays at the top right while the screen is on.
+
+## Build and upload
+
+Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html) (or the PlatformIO extension for VS Code). Open a terminal in the folder containing `platformio.ini`.
+
+```sh
+pio run
+```
+
+Once the build succeeds, connect the StickS3 with a USB data cable and run:
+
+```sh
+pio run -t upload
+```
+
+## Change the display text
+
+The default prompt is in Italian. Edit the two strings in `promptLines` near the top of [src/main.cpp](src/main.cpp), save as UTF-8, then rebuild and upload. No language menu or extra configuration is needed.
+
+```cpp
+constexpr const char* promptLines[] = {"ARE YOU", "DREAMING?"};
+// Spanish: {"¿ESTÁS", "SOÑANDO?"}
+// French:  {"EST-CE QUE", "TU RÊVES ?"}
+```
+
+Keep each line short. The bundled bitmap font covers basic Latin and Latin-1 accents. See [FONT-LICENSE.txt](FONT-LICENSE.txt) for the font license.
