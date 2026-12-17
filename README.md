@@ -6,6 +6,12 @@ I built Luce+ as a daytime reminder to question whether I’m dreaming, a practi
 
 The device needs no phone, account, or internet connection. It's silent by design, including at startup.
 
+## Where the idea came from
+
+I got the idea while reading [*The Phase* (*La Fase*)](https://remspace.net/files/the_phase.pdf#page=387) by [Michael Raduga](https://remspace.net/it/michael-raduga/). He mentions a TV remote as an example of a familiar object to imagine holding. That gave me a task of my own to try in a lucid dream: find a remote and turn up the brightness of the whole scene.
+
+So I built the real-world version. When I’m awake, the blue button just asks **STAI SOGNANDO?** If the same remote shows up in a dream, I’d like to see what else it can do. That’s where **Luce+** comes from: *luce* is Italian for “light,” and the name is a nod to *Lucid Plus*.
+
 ## Controls
 
 | Control | Action |
