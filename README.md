@@ -6,6 +6,8 @@ I built Luce+ as a daytime reminder to question whether I’m dreaming, a practi
 
 The device needs no phone, account, or internet connection. It's silent by design, including at startup.
 
+<img src="docs/luce-plus.webp" alt="M5Stack StickS3 on a red surface, displaying STAI SOGNANDO?" width="560">
+
 ## Where the idea came from
 
 I got the idea while reading [*The Phase* (*La Fase*)](https://remspace.net/files/the_phase.pdf#page=387) by [Michael Raduga](https://remspace.net/it/michael-raduga/). He mentions a TV remote as an example of a familiar object to imagine holding. That gave me a task of my own to try in a lucid dream: find a remote and turn up the brightness of the whole scene.
