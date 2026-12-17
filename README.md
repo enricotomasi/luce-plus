@@ -12,6 +12,8 @@ I got the idea while reading [*The Phase* (*La Fase*)](https://remspace.net/file
 
 So I built the real-world version. When I’m awake, the blue button just asks **STAI SOGNANDO?** If the same remote shows up in a dream, I’d like to see what else it can do. That’s where **Luce+** comes from: *luce* is Italian for “light,” and the name is a nod to *Lucid Plus*.
 
+Electronics can behave strangely in dreams: a screen might show garbled text, or a button might do something unexpected. Using Luce+ while awake gives me a reference for how it normally behaves. If I recognize it in a dream and it does something different, that mismatch might be my cue to stop and ask whether I’m dreaming.
+
 ## Controls
 
 | Control | Action |
