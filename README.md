@@ -1,4 +1,4 @@
-# Luce+
+# Luce+: Dream Remote Control
 
 A pocket-sized reality check for the **M5Stack StickS3**. Press the blue button and ask yourself: **STAI SOGNANDO?** (Are you dreaming?)
 
