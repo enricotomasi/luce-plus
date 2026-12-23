@@ -15,6 +15,7 @@ Screen screen = Screen::Splash;
 constexpr uint32_t splashTimeoutMs = 10000;
 constexpr uint32_t promptTimeoutMs = 60000;
 constexpr uint32_t holdMs = 700;
+constexpr uint32_t brightnessIndicatorMs = 6000;
 constexpr uint32_t statusIntervalMs = 1000;
 constexpr uint32_t panelSleepDelayMs = 150;
 constexpr uint32_t panelWakeSettleMs = 10;
@@ -31,13 +32,23 @@ bool charging = false;
 Preferences prefs;
 M5Canvas frame(&M5.Display);
 bool dirty = true;
-// Descending order: sunlight, normal, evening, night (not off).
-constexpr uint8_t brightnessLevels[] = {128, 18, 8, 2};
+// Descending order: sunlight, normal, evening, night, extra dark (not off).
+// Keep existing indices stable for the saved Preferences value.
+constexpr uint8_t brightnessLevels[] = {128, 18, 8, 2, 1};
 constexpr uint8_t brightnessCount = sizeof(brightnessLevels) / sizeof(brightnessLevels[0]);
 uint8_t brightnessIndex = 0;
+bool brightnessIndicatorVisible = false;
+uint32_t brightnessChangedAt = 0;
 uint8_t colorIndex = 0;
 constexpr uint16_t colors[] = {TFT_WHITE, 0x67EC};  // White, light green.
 constexpr uint8_t colorCount = sizeof(colors) / sizeof(colors[0]);
+// The StickS3's PWM driver has a nonzero floor. For the extra-dark
+// setting also reduce lit-pixel intensity, without changing the saved color.
+uint16_t visibleInk(uint16_t rgb565) {
+  return brightnessIndex == brightnessCount - 1
+      ? static_cast<uint16_t>((rgb565 & 0xF7DEu) >> 1)
+      : rgb565;
+}
 uint32_t activity, batteryAt, splashAt;
 int battery = -1;
 
@@ -54,6 +65,7 @@ bool batteryOnly() {
 
 void show(Screen next, uint32_t now) {
   screen = next;
+  brightnessIndicatorVisible = false;
   activity = now;
   dirty = true;
   if (next == Screen::Off) {
@@ -81,6 +93,34 @@ void drawPromptLine(const char* line, int y) {
   frame.drawString(line, 120, y);
 }
 
+void drawBrightnessIndicator() {
+  // A small sun and five rising, outlined bars; filled bars indicate the
+  // selected level from darkest (one bar) to brightest (five bars).
+  const uint16_t ink = visibleInk(TFT_WHITE);
+  frame.drawCircle(11, 10, 3, ink);
+  frame.drawLine(11, 3, 11, 5, ink);
+  frame.drawLine(11, 15, 11, 17, ink);
+  frame.drawLine(4, 10, 6, 10, ink);
+  frame.drawLine(16, 10, 18, 10, ink);
+  frame.drawLine(6, 5, 7, 6, ink);
+  frame.drawLine(15, 14, 16, 15, ink);
+  frame.drawLine(6, 15, 7, 14, ink);
+  frame.drawLine(15, 6, 16, 5, ink);
+
+  const uint8_t filled = brightnessCount - brightnessIndex;
+  for (uint8_t i = 0; i < brightnessCount; ++i) {
+    const int height = 4 + 2 * i;
+    const int x = 24 + 7 * i;
+    const int y = 16 - height;
+    if (i < filled) frame.fillRect(x, y, 5, height, ink);
+    else frame.drawRect(x, y, 5, height, ink);
+  }
+  frame.setFont(&fonts::Font2);
+  frame.setTextSize(1);
+  frame.setTextDatum(middle_left);
+  frame.setTextColor(ink);
+}
+
 void draw(uint32_t now) {
   if (screen == Screen::Off || !elapsed(millis(), panelAt, panelWakeSettleMs)) return;
   if (elapsed(now, batteryAt, statusIntervalMs)) {
@@ -91,12 +131,17 @@ void draw(uint32_t now) {
     charging = active;
     battery = level;
   }
+  if (brightnessIndicatorVisible
+      && elapsed(now, brightnessChangedAt, brightnessIndicatorMs)) {
+    brightnessIndicatorVisible = false;
+    dirty = true; // Redraw even when the battery value hasn't changed.
+  }
   if (!dirty) return;
   dirty = false;
 
   frame.fillScreen(TFT_BLACK);
   frame.setTextDatum(middle_center);
-  frame.setTextColor(colors[colorIndex]);
+  frame.setTextColor(visibleInk(colors[colorIndex]));
   if (screen == Screen::Splash) {
     frame.setFont(&fonts::FreeSansBold18pt7b);
     frame.setTextSize(1.55f);
@@ -105,16 +150,19 @@ void draw(uint32_t now) {
     drawPromptLine(promptLines[0], 44);
     drawPromptLine(promptLines[1], 92);
   }
-  uint16_t ink = battery >= 0 && battery <= 10 ? TFT_RED : TFT_WHITE;
+  if (brightnessIndicatorVisible) drawBrightnessIndicator();
+  uint16_t ink = visibleInk(battery >= 0 && battery <= 10 ? TFT_RED : TFT_WHITE);
   if (charging) {
-    frame.fillTriangle(13, 2, 5, 11, 12, 11, TFT_WHITE);
-    frame.fillTriangle(9, 9, 17, 9, 8, 19, TFT_WHITE);
+    // Avoid overlapping the temporary brightness overlay while charging.
+    const int offset = brightnessIndicatorVisible ? 95 : 0;
+    frame.fillTriangle(13 + offset, 2, 5 + offset, 11, 12 + offset, 11, visibleInk(TFT_WHITE));
+    frame.fillTriangle(9 + offset, 9, 17 + offset, 9, 8 + offset, 19, visibleInk(TFT_WHITE));
     frame.setFont(&fonts::Font2);
     frame.setTextSize(1);
     frame.setTextDatum(middle_left);
     frame.setTextColor(ink);
     String percent = battery < 0 ? String("--%") : String(battery) + "%";
-    frame.drawString(percent, 21, 10);
+    frame.drawString(percent, 21 + offset, 10);
   }
   frame.drawRoundRect(209, 4, 24, 12, 2, ink);
   frame.fillRect(233, 7, 2, 6, ink);
@@ -179,6 +227,8 @@ void buttons(uint32_t now) {
     held = true;
     brightnessIndex = (brightnessIndex + 1) % brightnessCount;
     prefs.putUChar("bright", brightnessIndex);
+    brightnessChangedAt = now;
+    brightnessIndicatorVisible = true;
     activity = now;
     dirty = true;
   }
